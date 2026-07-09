@@ -1,0 +1,53 @@
+function ls() {
+  /bin/ls "$@"
+  if [[ -d ../.results/01 ]]; then
+    /bin/ls "$@" > ../.results/01/02.txt
+  fi
+}
+
+function markModule() {
+  expected="tmpfile01.tmp
+tmpfile01.txt
+tmpfile02.tmp
+tmpfile02.txt
+tmpfile03.tmp
+tmpfile03.txt
+tmpfile04.tmp
+tmpfile04.txt
+tmpfile05.tmp
+tmpfile05.txt
+tmpfile06.tmp
+tmpfile06.txt
+tmpfile07.tmp
+tmpfile07.txt
+tmpfile08.tmp
+tmpfile08.txt
+tmpfile09.tmp
+tmpfile09.txt
+tmpfile10.tmp
+tmpfile10.txt"
+
+  actual="$(cat ../.results/01/02.txt)"
+  if [[ "$expected" = "$actual" ]]; then
+    echo -e "\033[1;32mPASSED\033[0m"
+    exit 0
+  else
+    echo -e "\033[1;31mFAILED\033[0m"
+    echo "Expected: '$expected'"
+    echo "Got:      '$actual'"
+    exit 1
+  fi
+}
+
+if [[ -d 01 ]]; then
+  cd 01
+fi
+
+for i in `seq 10`; do
+  touch testfile$(printf %02d $i).txt
+  touch testfile$(printf %02d $i).tmp
+  touch tmpfile$(printf %02d $i).txt
+  touch tmpfile$(printf %02d $i).tmp
+done
+
+trap "markModule" exit

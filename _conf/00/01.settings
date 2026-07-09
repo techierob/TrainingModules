@@ -1,0 +1,11 @@
+function markModule() {
+  if [[ $(basename $PWD) = "00" ]]; then
+    echo -e "\033[1;32mPASSED\033[0m"
+    exit 0
+  else
+    echo -e "\033[1;31mFAILED\033[0m"
+    exit 1
+  fi
+}
+
+trap "markModule" exit

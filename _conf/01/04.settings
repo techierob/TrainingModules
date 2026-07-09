@@ -1,0 +1,80 @@
+function ls() {
+  /bin/ls "$@"
+  if [[ -d ../.results/01 ]]; then
+    /bin/ls "$@" > ../.results/01/04.txt
+  fi
+}
+
+function markModule() {
+  expected="testfile01.tmp
+testfile01.txt
+testfile02.tmp
+testfile02.txt
+testfile03.tmp
+testfile03.txt
+testfile04.tmp
+testfile04.txt
+testfile05.tmp
+testfile05.txt
+testfile06.tmp
+testfile06.txt
+testfile07.tmp
+testfile07.txt
+testfile08.tmp
+testfile08.txt
+testfile09.tmp
+testfile09.txt
+testfile10.tmp
+testfile10.txt
+tmpfile01.tmp
+tmpfile01.txt
+tmpfile02.tmp
+tmpfile02.txt
+tmpfile03.tmp
+tmpfile03.txt
+tmpfile04.tmp
+tmpfile04.txt
+tmpfile05.tmp
+tmpfile05.txt
+tmpfile06.tmp
+tmpfile06.txt
+tmpfile07.tmp
+tmpfile07.txt
+tmpfile08.tmp
+tmpfile08.txt
+tmpfile09.tmp
+tmpfile09.txt
+tmpfile10.tmp
+tmpfile10.txt"
+
+  actual="$(cat ../.results/01/04.txt)"
+  if [[ "$expected" = "$actual" ]]; then
+    echo -e "\033[1;32mPASSED\033[0m"
+    exit 0
+  else
+    echo -e "\033[1;31mFAILED\033[0m"
+    echo "Expected: '$expected'"
+    echo "Got:      '$actual'"
+    exit 1
+  fi
+}
+
+if [[ -d 01 ]]; then
+  cd 01
+fi
+
+for i in `seq 10`; do
+  touch testfile$(printf %02d $i).txt
+  touch testfile$(printf %02d $i).tmp
+  touch tmpfile$(printf %02d $i).txt
+  touch tmpfile$(printf %02d $i).tmp
+done
+
+for i in a b c d e f g h i j; do
+  touch testfile${i}.txt
+  touch testfile${i}.tmp
+  touch tmpfile${i}.txt
+  touch tmpfile${i}.tmp
+done
+
+trap "markModule" exit

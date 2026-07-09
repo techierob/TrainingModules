@@ -1,0 +1,48 @@
+function grep() {
+  /bin/grep "$@"
+  if [[ -d ../.results/02 ]]; then
+    /bin/grep "$@" > ../.results/02/06.txt
+  fi
+}
+
+function markModule() {
+  expected="https://badgerbadgerbadger
+https://badger
+http://badgerbadgerbadger
+http://badger"
+
+  actual="$(cat ../.results/02/06.txt)"
+  if [[ "$expected" = "$actual" ]]; then
+    echo -e "\033[1;32mPASSED\033[0m"
+    exit 0
+  else
+    echo -e "\033[1;31mFAILED\033[0m"
+    echo "Expected: '$expected'"
+    echo "Got:      '$actual'"
+    exit 1
+  fi
+}
+
+if [[ -d 02 ]]; then
+  cd 02
+fi
+
+cat <<EOF>testfile1.txt
+ftp://badgerbadgerbadger/
+ftp://badgerbadger
+ftp://badger
+ftp://badge
+ftp://httpbadgerbadgerbadger/
+ftp://httpbadgerbadger
+ftp://httpbadger
+https://badgerbadgerbadger/
+https://badgerbadgerbadger
+https://badger
+https://badge
+http://badgerbadgerbadger/
+http://badgerbadgerbadger
+http://badger
+http://badge
+EOF
+
+trap "markModule" exit

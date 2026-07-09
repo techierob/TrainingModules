@@ -1,0 +1,12 @@
+function markModule() {
+  if [[ $(ls -d 00) = "00" ]]; then
+    echo -e "\033[1;32mPASSED\033[0m"
+    exit 0
+  else
+    echo -e "\033[1;31mFAILED\033[0m"
+    exit 1
+  fi
+}
+
+cd 00
+trap "markModule" exit

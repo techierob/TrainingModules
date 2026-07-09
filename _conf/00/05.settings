@@ -1,0 +1,18 @@
+function markModule() {
+  if [[ -f testfile1.txt ]]; then
+    echo -e "\033[1;31mFAILED\033[0m"
+    exit 1
+  else
+    echo -e "\033[1;32mPASSED\033[0m"
+    exit 0
+  fi
+}
+
+if [[ -d 00 ]]; then
+  cd 00
+fi
+
+if [[ ! -f testfile1.txt ]]; then
+  touch testfile1.txt
+fi
+trap "markModule" exit

@@ -1,0 +1,21 @@
+function pwd() {
+  builtin pwd "$@"
+  if [[ -d ../.results/00 ]]; then
+    basename $(builtin pwd) > ../.results/00/02.txt
+  fi
+}
+
+function markModule() {
+  if [[ $(cat ../.results/00/02.txt) = "00" ]]; then
+    echo -e "\033[1;32mPASSED\033[0m"
+    exit 0
+  else
+    echo -e "\033[1;31mFAILED\033[0m"
+    exit 1
+  fi
+}
+
+if [[ -d 00 ]]; then
+  cd 00
+fi
+trap "markModule" exit

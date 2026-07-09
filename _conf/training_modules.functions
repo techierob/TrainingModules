@@ -1,0 +1,118 @@
+#!/bin/bash
+
+function showCommandPrompt() {
+  echo 'Type the command "exit" or the CTRL+D keys when done '
+  echo '====================================================='
+}
+
+function setup() {
+  currentModule="$1"
+  if [[ -z "$currentModule" ]]; then
+    exit 1
+  fi
+
+  teardown $currentModule
+  if [[ -d $(printf "%02d" $currentModule) ]]; then
+    if [[ $(basename `pwd`) != "_conf" ]]; then
+      rm -rf $(printf "%02d" $currentModule)
+    fi
+  fi
+  mkdir $(printf "%02d" $currentModule)
+  mkdir -p .results/$(printf "%02d" $currentModule)
+}
+
+function teardown() {
+  currentModule="$1"
+  if [[ -z "$currentModule" ]]; then
+    exit 1
+  fi
+  if [[ -d $(printf "%02d" $currentModule) ]]; then
+    if [[ $(basename `pwd`) != "_conf" ]]; then
+      rm -rf $(printf "%02d" $currentModule)
+      rm -rf .results/$(printf "%02d" $currentModule)
+    fi
+  fi
+}
+
+function runModule() {
+  output="$1"
+  currentModule="$2"
+  if [[ -z "$output" ]]; then
+    exit 1
+  fi
+  if [[ -z "$currentModule" ]]; then
+    exit 2
+  fi
+  currentStep=1
+  maxRetries=3
+
+  stepsPassed=0
+  stepsFailed=0
+  clear
+  for i in $(seq 0 ${#output}); do
+    if [ "${output:$i:1}" = '¬' ]; then
+      stepRetries=0
+      while [ $stepRetries -lt $maxRetries ]; do
+        showCommandPrompt
+        setup $currentModule
+        if [[ -f _conf/$(printf "%02d" $currentModule)/$(printf "%02d" $currentStep).settings ]]; then
+          bash --rcfile _conf/$(printf "%02d" $currentModule)/$(printf "%02d" $currentStep).settings
+          stepStatus="$?"
+        else
+          stepRetries=$maxRetries
+          bash -c "exit 1"
+          stepStatus="$?"
+        fi
+        wait
+        teardown $currentModule
+        if [[ $stepStatus > 0 ]]; then
+          stepRetries=$(($stepRetries + 1))
+          if [[ $stepRetries -ge $maxRetries ]]; then
+            stepsFailed=$(($stepsFailed + 1))
+          fi
+        else
+          stepRetries=$maxRetries
+          stepsPassed=$(($stepsPassed + 1))
+        fi
+      done
+      currentStep=$((currentStep + 1))
+      stepRetries=0
+    else
+      echo -n "${output:$i:1}"
+    fi
+
+    if [[ "${output:$i:1}" = $'\n' ]]; then
+      sleepInt="0.5"
+    else
+      sleepInt="0.03"
+    fi
+    sleep $sleepInt
+  done
+
+  echo
+  echo
+  output=$(cat <<EOF
+Your score for Module `printf %02d $currentModule` is:
+  $stepsPassed/$(($stepsPassed + $stepsFailed))
+EOF
+  )
+  for i in $(seq 0 ${#output}); do
+    echo -n "${output:$i:1}"
+
+    if [[ "${output:$i:1}" = $'\n' ]]; then
+      sleepInt="0.5"
+    else
+      sleepInt="0.03"
+    fi
+    sleep $sleepInt
+  done
+
+  echo
+  if [[ $stepsFailed > 0 ]]; then
+    echo -e "\033[1;31mOur best testing indicates that you suck. Try again.\033[0m"
+    exit 1
+  else
+    echo -e "\033[1;32mCongratulations! You passed.\033[0m"
+    exit 0
+  fi
+}

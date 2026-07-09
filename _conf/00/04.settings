@@ -1,0 +1,24 @@
+function ls() {
+  if [[ -d ../.results/00 ]]; then
+    /bin/ls "$@" > ../.results/00/04.txt
+  fi
+  /bin/ls "$@"
+}
+
+function markModule() {
+  if [[ -f ../.results/00/04.txt ]]; then
+    echo -e "\033[1;32mPASSED\033[0m"
+    exit 0
+  else
+    echo -e "\033[1;31mFAILED\033[0m"
+    exit 1
+  fi
+}
+
+if [[ -d 00 ]]; then
+  cd 00
+  if [[ -f testfile1.txt ]]; then
+    touch testfile1.txt
+  fi
+fi
+trap "markModule" exit
